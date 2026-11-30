@@ -1,0 +1,384 @@
+
+
+========== ./confs/deploy1.yaml ==========
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-one
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: label_app1
+  template:
+    metadata:
+      labels:
+        app: label_app1
+    spec:
+      containers:
+        - name: label-app1
+          image: paulbouwer/hello-kubernetes:1.11
+          ports:
+            - containerPort: 8080
+          env:
+            - name: MESSAGE
+              value: "Hello from app1"
+
+========== ./confs/deploy2.yaml ==========
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-two
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: label_app2
+  template:
+    metadata:
+      labels:
+        app: label_app2
+    spec:
+      containers:
+        - name: label-app2
+          image: paulbouwer/hello-kubernetes:1.11
+          ports:
+            - containerPort: 8080
+          env:
+            - name: MESSAGE
+              value: "Hello from app2"
+
+========== ./confs/deploy3.yaml ==========
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-three
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: label_app3
+  template:
+    metadata:
+      labels:
+        app: label_app3
+    spec:
+      containers:
+        - name: label-app3
+          image: paulbouwer/hello-kubernetes:1.11
+          ports:
+            - containerPort: 8080
+          env:
+            - name: MESSAGE
+              value: "Hello from app3"
+
+========== ./confs/ingress1.yaml ==========
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app-one-ingress
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  rules:
+  - host: app1.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: app1-service
+            port:
+              number: 80
+
+========== ./confs/ingress2.yaml ==========
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app-two-ingress
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  rules:
+  - host: app2.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: app2-service
+            port:
+              number: 80
+
+========== ./confs/ingress3.yaml ==========
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app-three-ingress
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  defaultBackend:
+    service:
+      name: app3-service
+      port:
+        number: 80
+
+
+========== ./confs/service1.yaml ==========
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: app1-service
+spec:
+  selector:
+    app: label_app1
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+
+========== ./confs/service2.yaml ==========
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: app2-service
+spec:
+  selector:
+    app: label_app2
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+
+========== ./confs/service3.yaml ==========
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: app3-service
+spec:
+  selector:
+    app: label_app3
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+
+========== ./contenu_p2.txt ==========
+
+
+
+========== ./Makefile ==========
+
+################################################################################
+#                          Makefile configuration                              #
+################################################################################
+
+
+################################################################################
+#                                 	Alias                                      #
+################################################################################
+
+VM_DEST := /home/vagrant/scripts
+DEPLOYMENT_DEST := /home/vagrant/confs
+SERVER_VM := ngenyS
+SCRIPTS_DIR := ./scripts
+DEPLOYMENT_DIR := ./confs
+VAGRANT := vagrant
+
+################################################################################
+#                                   Colors                                     #
+################################################################################
+
+BLACK 	= \033[0;30m
+RED 	= \033[0;31m
+GREEN 	= \033[0;32m
+YELLOW 	= \033[0;33m
+BLUE 	= \033[0;34m
+PURPLE 	= \033[0;35m
+CYAN 	= \033[0;36m
+RESET 	= \033[0m
+
+################################################################################
+#                                    Rules                                     #
+################################################################################
+
+up:
+	@$(VAGRANT) up
+
+stop:
+	@$(VAGRANT) halt
+
+destroy:
+	@$(VAGRANT) destroy -f
+
+reload:
+	@$(VAGRANT) reload
+
+status:
+	@$(VAGRANT) status
+
+copy-scripts:
+	@echo "Copying server.sh..."
+	$(VAGRANT) upload $(SCRIPTS_DIR)/server.sh $(VM_DEST)/server.sh $(SERVER_VM)
+	$(VAGRANT) upload $(SCRIPTS_DIR)/.env $(VM_DEST)/.env $(SERVER_VM)
+
+	$(VAGRANT) upload $(DEPLOYMENT_DIR)/deploy.yaml $(DEPLOYMENT_DEST)/deploy.yaml $(SERVER_VM)
+	$(VAGRANT) upload $(DEPLOYMENT_DIR)/ingress.yaml $(DEPLOYMENT_DEST)/ingress.yaml $(SERVER_VM)
+	$(VAGRANT) upload $(DEPLOYMENT_DIR)/service.yaml $(DEPLOYMENT_DEST)/service.yaml $(SERVER_VM)
+	
+	@echo "install k3s server mode..."
+	$(VAGRANT) ssh $(SERVER_VM) -c "bash $(VM_DEST)/server.sh"
+	
+deployment:
+	@echo "app deployment..."
+	$(VAGRANT) ssh $(SERVER_VM) -c "sudo kubectl apply -f $(DEPLOYMENT_DEST)/"
+
+deploy: up copy-scripts deployment
+
+help:
+	@echo "$(YELLOW)Commands to use:$(RESET)"
+	@echo " make up - launch VM"
+	@echo " make stop - stop VM"
+	@echo " make destroy - destroy VM"
+	@echo " make reload - restart VM"
+	@echo " make status - get VM status"
+	@echo " make copy-scripts - Copy scripts"
+	@echo " make deploy - start and copy scripts"
+
+.PHONY: up stop destroy reload status copy-scripts deploy deployment help
+
+========== ./scripts/.env ==========
+
+# k3s
+
+K3S_URL=https://myserverIP:6443
+
+# colors
+
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+YELLOW='\033[0;33m'
+ENDCOLOR='\033[0m'
+
+========== ./scripts/server.sh ==========
+
+#!/bin/bash
+
+# Load environment variables
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ENV_FILE="$SCRIPT_DIR/.env"
+
+if [[ ! -f "$ENV_FILE" ]]; then
+    echo "${RED}Error: .env file not found!${ENDCOLOR}"
+    exit 1
+fi
+
+source "$ENV_FILE"
+
+# k3s installed in Server in controller mode
+# This node will control and orchestrate the cluster by scheduling tasks
+
+if curl -sfL https://get.k3s.io | sh -; then
+    echo -e "${GREEN}K3s server node successfully installed!${ENDCOLOR}"
+else
+    echo -e "${RED}K3s server installation failed!${ENDCOLOR}"
+    exit 1
+fi
+
+========== ./Vagrantfile ==========
+
+Vagrant.configure('2') do |config|
+
+    #1st machine: the Server
+    config.vm.define "ngenyS" do |machine|
+        machine.vm.box = 'bento/ubuntu-26.04'
+        machine.vm.network "private_network", ip: '192.168.56.110'
+        machine.vm.hostname = "ngenyS"
+        machine.vm.provider "virtualbox" do |vb|
+            vb.name = "ngenyS"
+            vb.cpus = '1'
+            vb.memory = '1024'
+        end
+    end
+end
+
+
+========== ./.vagrant/machines/ngenyS/virtualbox/action_cloud_init ==========
+
+22644b44-dc75-44af-8fb8-904b0f73c66c
+
+========== ./.vagrant/machines/ngenyS/virtualbox/action_provision ==========
+
+1.5:22644b44-dc75-44af-8fb8-904b0f73c66c
+
+========== ./.vagrant/machines/ngenyS/virtualbox/action_set_name ==========
+
+1795992510
+
+========== ./.vagrant/machines/ngenyS/virtualbox/box_meta ==========
+
+{"name":"bento/ubuntu-26.04","version":"202606.01.0","provider":"virtualbox","directory":"boxes/bento-VAGRANTSLASH-ubuntu-26.04/202606.01.0/amd64/virtualbox"}
+
+========== ./.vagrant/machines/ngenyS/virtualbox/creator_uid ==========
+
+1000
+
+========== ./.vagrant/machines/ngenyS/virtualbox/disk_meta ==========
+
+{}
+
+========== ./.vagrant/machines/ngenyS/virtualbox/id ==========
+
+22644b44-dc75-44af-8fb8-904b0f73c66c
+
+========== ./.vagrant/machines/ngenyS/virtualbox/index_uuid ==========
+
+85a9e1e49b9046b9b305a32e6c2852e0
+
+========== ./.vagrant/machines/ngenyS/virtualbox/private_key ==========
+
+-----BEGIN OPENSSH PRIVATE KEY-----
+b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAA
+AAtzc2gtZWQyNTUxOQAAACA95irF/hAjrGtGO9wltrb2U5IqH+fgHd7wdOt2
+YXN/qwAAAJBuj3NNbo9zTQAAAAtzc2gtZWQyNTUxOQAAACA95irF/hAjrGtG
+O9wltrb2U5IqH+fgHd7wdOt2YXN/qwAAAECKj4p7leNmrwK6XV3/cYLv6ium
+L1SkK9CgGNQhDx6koD3mKsX+ECOsa0Y73CW2tvZTkiof5+Ad3vB063Zhc3+r
+AAAAB3ZhZ3JhbnQBAgMEBQY=
+-----END OPENSSH PRIVATE KEY-----
+
+
+========== ./.vagrant/machines/ngenyS/virtualbox/synced_folders ==========
+
+{"virtualbox":{"/vagrant":{"guestpath":"/vagrant","hostpath":"/home/ngeny/git_iof/p2","disabled":false,"__vagrantfile":true}}}
+
+========== ./.vagrant/machines/ngenyS/virtualbox/vagrant_cwd ==========
+
+/home/ngeny/git_iof/p2
+
+========== ./.vagrant/rgloader/loader.rb ==========
+
+# Copyright (c) HashiCorp, Inc.
+# SPDX-License-Identifier: BUSL-1.1
+
+# This file loads the proper rgloader/loader.rb file that comes packaged
+# with Vagrant so that encoded files can properly run with Vagrant.
+
+if ENV["VAGRANT_INSTALLER_EMBEDDED_DIR"]
+  require File.expand_path(
+    "rgloader/loader", ENV["VAGRANT_INSTALLER_EMBEDDED_DIR"])
+else
+  raise "Encoded files can't be read outside of the Vagrant installer."
+end

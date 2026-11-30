@@ -50,10 +50,23 @@ copy-scripts:
 	$(VAGRANT) upload $(SCRIPTS_DIR)/server.sh $(VM_DEST)/server.sh $(SERVER_VM)
 	$(VAGRANT) upload $(SCRIPTS_DIR)/.env $(VM_DEST)/.env $(SERVER_VM)
 	
+	@echo "install k3s server mode..."
+	$(VAGRANT) ssh $(SERVER_VM) -c "bash $(VM_DEST)/server.sh"
+	
+	@echo "get K3S_TOKEN..."
+	@TOKEN=$$($(VAGRANT) ssh $(SERVER_VM) -c "sudo cat /var/lib/rancher/k3s/server/node-token" | tr -d '\r\n'); \
+	if [ -z "$$TOKEN" ]; then \
+		echo "$(RED)Token not found$(RESET)"; \
+		exit 1; \
+	fi; \
+	sed -i "s|^K3S_TOKEN=.*|K3S_TOKEN=$$TOKEN|" $(SCRIPTS_DIR)/.env
+
 	@echo "Copying worker.sh..."
 	$(VAGRANT) upload $(SCRIPTS_DIR)/worker.sh $(VM_DEST)/worker.sh $(WORKER_VM)
 	$(VAGRANT) upload $(SCRIPTS_DIR)/.env $(VM_DEST)/.env $(WORKER_VM)
-
+	
+	@echo "install k3s agent mode..."
+	$(VAGRANT) ssh $(WORKER_VM) -c "bash $(VM_DEST)/worker.sh"
 
 deploy: up copy-scripts
 
@@ -67,4 +80,4 @@ help:
 	@echo " make copy-scripts - Copy scripts"
 	@echo " make deploy - start and copy scripts"
 
-.PHONY: up stop destroy reload status help
+.PHONY: up stop destroy reload status copy-scripts deploy help
