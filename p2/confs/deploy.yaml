@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-one
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: label_app1
+  template:
+    metadata:
+      labels:
+        app: label_app1
+    spec:
+      containers:
+        - name: label-app1
+          image: paulbouwer/hello-kubernetes:1.11
+          ports:
+            - containerPort: 8080
+          env:
+            - name: MESSAGE
+              value: "Hello from app1"
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-two
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: label_app2
+  template:
+    metadata:
+      labels:
+        app: label_app2
+    spec:
+      containers:
+        - name: label-app2
+          image: paulbouwer/hello-kubernetes:1.11
+          ports:
+            - containerPort: 8080
+          env:
+            - name: MESSAGE
+              value: "Hello from app2"
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-three
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: label_app3
+  template:
+    metadata:
+      labels:
+        app: label_app3
+    spec:
+      containers:
+        - name: label-app3
+          image: paulbouwer/hello-kubernetes:1.11
+          ports:
+            - containerPort: 8080
+          env:
+            - name: MESSAGE
+              value: "Hello from app3"
