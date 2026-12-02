@@ -44,9 +44,10 @@ check-kubectl:
 #	kubectl get pods --namespace kube-system
 
 check-k3d:
-	@echo "$(CYAN)== k3d version ==$(RESET)"
+	@echo "$(CYAN) \n == k3d version ==$(RESET)"
 	@k3d version
 
+check-all: check-docker check-kubectl check-k3d
 
 help:
 	@echo "$(YELLOW)Commands to use:$(RESET)"
@@ -55,4 +56,4 @@ help:
 	@echo " make check-kubectl - check states of kubectl"
 	@echo " make check-k3d - check states of k3d"
 
-.PHONY: up check-docker check-kubectl check-k3d help
+.PHONY: up check-docker check-kubectl check-k3d check-all help

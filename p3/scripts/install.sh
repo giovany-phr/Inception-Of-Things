@@ -26,9 +26,7 @@ else
     fi
 fi
 
-if id -nG "$USER" | grep docker > /dev/null 2>&1; then
-    echo -e "${GREEN} ${ENDCOLOR}"
-else
+if ! id -nG "$USER" | grep docker > /dev/null 2>&1; then
     echo -e "${GREEN} Adding $USER in Docker group ${ENDCOLOR}"
     sudo usermod -aG docker "$USER"
     echo -e "${GREEN} Docker is correclty installed. ${ENDCOLOR}"
@@ -38,7 +36,7 @@ fi
 
 #install kubectl
 if command -v kubectl > /dev/null 2>&1; then
-    echo -e "${GREEN} kubectl already installed ${ENDCOLOR}"
+    echo -e "${GREEN} kubectl already installed${ENDCOLOR}"
 else
     echo -e "${GREEN} Installing kubectl.... ${ENDCOLOR}"
     curl -fLO https://dl.k8s.io/release/$(curl -Ls https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl
