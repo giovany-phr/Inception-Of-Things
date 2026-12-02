@@ -29,7 +29,7 @@ fi
 if ! id -nG "$USER" | grep docker > /dev/null 2>&1; then
     echo -e "${GREEN} Adding $USER in Docker group ${ENDCOLOR}"
     sudo usermod -aG docker "$USER"
-    echo -e "${GREEN} Docker is correclty installed. ${ENDCOLOR}"
+    echo -e "${GREEN} Docker is correctly installed. ${ENDCOLOR}"
     echo -e "${YELLOW} Please reboot to apply changes. Then relaunch make up ${ENDCOLOR}"
     exit 0
 fi
@@ -47,7 +47,7 @@ else
         chmod +x ./kubectl
         sudo mv ./kubectl /usr/local/bin/kubectl
     fi
-    echo -e "${GREEN} kubectl is correclty installed \n ${ENDCOLOR}"
+    echo -e "${GREEN} kubectl is correctly installed \n ${ENDCOLOR}"
 fi
 
 #install k3d
@@ -60,5 +60,5 @@ else
         echo -e "${RED} Error while installing k3d! ${ENDCOLOR}"
         exit 1
     fi
-    echo -e "${GREEN} k3d is correclty installed \n ${ENDCOLOR}"
+    echo -e "${GREEN} k3d is correctly installed \n ${ENDCOLOR}"
 fi

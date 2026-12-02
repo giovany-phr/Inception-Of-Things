@@ -7,7 +7,7 @@
 #                                 	Alias                                      #
 ################################################################################
 
-SCRIPTS_FILE := ./scripts/install.sh
+SCRIPTS_FILE := ./scripts
 
 ################################################################################
 #                                   Colors                                     #
@@ -28,7 +28,12 @@ RESET 	= \033[0m
 
 up:
 	@echo "Installing environment..."
-	@bash ${SCRIPTS_FILE}
+	@bash ${SCRIPTS_FILE}/install.sh
+
+cluster-up:
+	@bash ${SCRIPTS_FILE}/set_cluster.sh
+
+all : up cluster-up
 
 check-docker:
 	@echo "$(CYAN)== Docker version ==$(RESET)"
@@ -47,7 +52,18 @@ check-k3d:
 	@echo "$(CYAN) \n == k3d version ==$(RESET)"
 	@k3d version
 
-check-all: check-docker check-kubectl check-k3d
+check-cluster:
+	@echo "$(CYAN) \n == cluster list ==$(RESET)"
+	@k3d cluster list
+	
+	@echo "$(CYAN) \n == namespaces list ==$(RESET)"
+	@kubectl get namespace
+
+	@echo "$(CYAN) \n == pods status ==$(RESET)"
+	@kubectl get pods -n argocd
+
+	
+check-all: check-docker check-kubectl check-k3d check-cluster
 
 help:
 	@echo "$(YELLOW)Commands to use:$(RESET)"
@@ -56,4 +72,4 @@ help:
 	@echo " make check-kubectl - check states of kubectl"
 	@echo " make check-k3d - check states of k3d"
 
-.PHONY: up check-docker check-kubectl check-k3d check-all help
+.PHONY: up check-docker check-kubectl check-k3d check-cluster check-all help
