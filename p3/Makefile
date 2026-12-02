@@ -31,13 +31,28 @@ up:
 	@bash ${SCRIPTS_FILE}
 
 check-docker:
-	@echo "$(CYAN)== Docker groups==$(RESET)"
+	@echo "$(CYAN)== Docker version ==$(RESET)"
+	@docker --version
+	@echo "$(CYAN) \n == Docker groups ==$(RESET)"
 	@groups
-	@echo "$(CYAN)== Docker test==$(RESET)"
+	@echo "$(CYAN) \n == Docker test ==$(RESET)"
 	@docker run --rm hello-world
+
+check-kubectl:
+	@echo "$(CYAN)== kubectl version ==$(RESET)"
+	@kubectl version --client
+#	kubectl get pods --namespace kube-system
+
+check-k3d:
+	@echo "$(CYAN)== k3d version ==$(RESET)"
+	@k3d version
+
 
 help:
 	@echo "$(YELLOW)Commands to use:$(RESET)"
-	@echo " make up - install docker, dsfds"
+	@echo " make up - install docker, kubectl and k3d"
+	@echo " make check-docker - check states of docker"
+	@echo " make check-kubectl - check states of kubectl"
+	@echo " make check-k3d - check states of k3d"
 
-.PHONY: up check-docker help
+.PHONY: up check-docker check-kubectl check-k3d help
