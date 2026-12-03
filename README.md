@@ -34,6 +34,10 @@ They often have the following syntax: `kubectl [command] [TYPE] [NAME] [flags]`
 - `sudo kubectl get nodes -o wide` = list all nodes in wide output format for more information
 - `sudo kubectl cluster-info` = display addresses of the master (server) and cluster services
 - `sudo kubectl get pods -A` = display pods from all namespaces in the cluster
+- `sudo kubectl get pods -n kube-system` = list all pods in the kube-system namespace
+- `sudo kubectl get svc` =  list all services in the current namespace
+- `sudo kubectl get ingress` = list all Ingress resources in the current namespace
+- `sudo kubectl apply -f deployment.yaml` = apply the configuration defined in deployment.yaml to the Kubernetes cluster
 
 Check k3s status:
 - `sudo systemctl status k3s` = state of k3s server service in the Server
