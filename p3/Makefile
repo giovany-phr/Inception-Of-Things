@@ -36,6 +36,11 @@ up:
 cluster-up:
 	@bash ${SCRIPTS_FILE}/set_cluster.sh
 
+cluster-down:
+	@echo "$(YELLOW)Deleting cluster...$(RESET)"
+	@k3d cluster delete p3Cluster
+	@echo "$(GREEN)Cluster deleted successfully!$(RESET)"
+
 all : up cluster-up
 
 check-docker:
@@ -112,9 +117,12 @@ check-all: check-docker check-kubectl check-k3d check-cluster check-argocd
 help:
 	@echo "$(YELLOW)Commands to use:$(RESET)"
 	@echo " make up - install docker, kubectl and k3d"
+	@echo " make all - install docker, kubectl, k3d and k3s cluster"
 	@echo " make check-docker - check states of docker"
 	@echo " make check-kubectl - check states of kubectl"
 	@echo " make check-k3d - check states of k3d"
+	@echo " make argocd-app - apply argoCD manifest"
+	@echo " make argocd-ui - have access to argoCD UI, using localhost:8080"
 
-.PHONY: up check-docker check-kubectl check-k3d check-cluster check-all help argocd-install argocd-app argocd-status argocd-password argocd-ui \
-		agocd-login
+.PHONY: up cluster-up cluster-down check-docker check-kubectl check-k3d check-cluster check-all help argocd-install \ 
+		argocd-app argocd-status argocd-password argocd-ui agocd-login
