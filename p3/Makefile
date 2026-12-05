@@ -8,6 +8,9 @@
 ################################################################################
 
 SCRIPTS_FILE := ./scripts
+APP_MANIFEST := ./confs/application.yaml
+ARGOCD_NAMESPACE := argocd
+ARGOCD_SERVER := localhost:8080
 
 ################################################################################
 #                                   Colors                                     #
@@ -62,8 +65,49 @@ check-cluster:
 	@echo "$(CYAN) \n == pods status ==$(RESET)"
 	@kubectl get pods -n argocd
 
-	
-check-all: check-docker check-kubectl check-k3d check-cluster
+# ArgoCD commands
+argocd-install:
+	@echo "$(CYAN)== Installing ArgoCD ==$(RESET)"
+	@kubectl create namespace $(ARGOCD_NAMESPACE) --dry-run=client -o yaml | kubectl apply -f -
+	@kubectl apply -n $(ARGOCD_NAMESPACE) \
+		-f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+
+argocd-app:
+	@echo "$(CYAN)== Applying ArgoCD Application ==$(RESET)"
+	@kubectl apply -f $(APP_MANIFEST)
+
+argocd-status:
+	@echo "$(CYAN)== ArgoCD pods ==$(RESET)"
+	@kubectl get pods -n $(ARGOCD_NAMESPACE)
+
+argocd-password:
+	@echo "$(CYAN)== ArgoCD initial admin password ==$(RESET)"
+	@kubectl -n $(ARGOCD_NAMESPACE) get secret argocd-initial-admin-secret \
+		-o jsonpath="{.data.password}" | base64 -d
+	@echo
+
+argocd-ui:
+	@echo "$(CYAN)== ArgoCD dashboard ==$(RESET)"
+	@echo "Open https://localhost:8080"
+	@kubectl port-forward svc/argocd-server -n $(ARGOCD_NAMESPACE) 8080:443
+
+argocd-login:
+	@argocd login $(ARGOCD_SERVER) \
+		--username admin \
+		--password "$$(kubectl -n $(ARGOCD_NAMESPACE) get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d)" \
+		--insecure
+
+check-argocd:
+	@echo "$(CYAN)== ArgoCD pods ==$(RESET)"
+	@kubectl get pods -n argocd
+
+	@echo "$(CYAN)== ArgoCD applications ==$(RESET)"
+	@kubectl get applications -n argocd
+
+	@echo "$(CYAN)== ArgoCD services ==$(RESET)"
+	@kubectl get services -n argocd
+
+check-all: check-docker check-kubectl check-k3d check-cluster check-argocd
 
 help:
 	@echo "$(YELLOW)Commands to use:$(RESET)"
@@ -72,4 +116,5 @@ help:
 	@echo " make check-kubectl - check states of kubectl"
 	@echo " make check-k3d - check states of k3d"
 
-.PHONY: up check-docker check-kubectl check-k3d check-cluster check-all help
+.PHONY: up check-docker check-kubectl check-k3d check-cluster check-all help argocd-install argocd-app argocd-status argocd-password argocd-ui \
+		agocd-login
