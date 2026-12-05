@@ -8,25 +8,23 @@ Vagrant.configure('2') do |config|
 
   #1st machine: the Server
   config.vm.define "jewuS" do |machine|
-    machine.vm.box = 'bento/ubuntu-26.04'
+    machine.vm.box = 'generic/debian12'
     machine.vm.network "private_network", ip: '192.168.56.110'
     machine.vm.hostname = "jewuS"
-    machine.vm.provider "virtualbox" do |vb|
-      vb.name = "jewuS"
-      vb.cpus = '1'
-      vb.memory = '1024'
+    machine.vm.provider "libvirt" do |vb|
+      vb.cpus = 1
+      vb.memory = 1024
     end
   end
 
   #2nd machine: the Worker
   config.vm.define "jewuSW" do |machine|
-  machine.vm.box = 'bento/ubuntu-26.04'
+  machine.vm.box = 'generic/debian12'
   machine.vm.network "private_network", ip: '192.168.56.111'
   machine.vm.hostname = "jewuSW"
-  machine.vm.provider "virtualbox" do |vb|
-    vb.name = "jewuSW"
-    vb.cpus = '1'
-    vb.memory = '1024'
+  machine.vm.provider "libvirt" do |vb|
+    vb.cpus = 1
+    vb.memory = 1024
     vb.gui = true
     end
   end
