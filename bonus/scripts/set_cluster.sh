@@ -14,7 +14,10 @@ else
     if k3d cluster list | grep -qw p3Cluster; then
         echo -e "${GREEN} cluster p3Cluster already exists ${ENDCOLOR}"
     else
-        k3d cluster create p3Cluster -p "8888:80@loadbalancer"
+        k3d cluster create p3Cluster \
+        -p "8080:80@loadbalancer" \
+        -p "8888:8888@loadbalancer"
+
         echo -e "${GREEN} cluster p3Cluster has been created ${ENDCOLOR}"
     fi
 fi
@@ -47,3 +50,17 @@ echo -e "${GREEN} Waiting for all pods to be ready.... ${ENDCOLOR}"
 kubectl wait --for=condition=available deployment -l app.kubernetes.io/name=argocd-server -n argocd --timeout=300s
 kubectl rollout status statefulset/argocd-application-controller -n argocd --timeout=300s
 echo -e "${GREEN} ArgoCD is correctly installed ${ENDCOLOR}"
+
+
+#Bonus: create namespace gitlab
+if ! command -v kubectl > /dev/null 2>&1; then
+    echo -e "${RED} kubectl is not installed${ENDCOLOR}"
+    exit 1
+else
+    if  kubectl get namespace gitlab > /dev/null 2>&1; then
+        echo -e "${GREEN} namespace gitlab already exists ${ENDCOLOR}"
+    else
+        kubectl create namespace gitlab
+        echo -e "${GREEN} namespace gitlab has been created ${ENDCOLOR}"
+    fi
+fi
