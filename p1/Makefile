@@ -38,6 +38,7 @@ stop:
 
 destroy:
 	@$(VAGRANT) destroy -f
+	@rm -rf .vagrant
 
 reload:
 	@$(VAGRANT) reload
@@ -67,6 +68,10 @@ copy-scripts:
 	
 	@echo "install k3s agent mode..."
 	$(VAGRANT) ssh $(WORKER_VM) -c "bash $(VM_DEST)/worker.sh"
+	
+	@echo "set default route on eth1..."
+	@$(VAGRANT) ssh $(SERVER_VM) -c "sudo bash -c 'while ip route show default | grep -q default; do ip route del default; done; ip route add default via 192.168.56.1 dev eth1'"
+	@$(VAGRANT) ssh $(WORKER_VM) -c "sudo bash -c 'while ip route show default | grep -q default; do ip route del default; done; ip route add default via 192.168.56.1 dev eth1'"
 
 deploy: up copy-scripts
 
