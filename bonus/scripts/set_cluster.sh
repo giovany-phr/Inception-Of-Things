@@ -15,8 +15,7 @@ else
         echo -e "${GREEN} cluster p3Cluster already exists ${ENDCOLOR}"
     else
         k3d cluster create p3Cluster \
-        -p "8080:80@loadbalancer" \
-        -p "8888:8888@loadbalancer"
+        -p "8080:80@loadbalancer"
 
         echo -e "${GREEN} cluster p3Cluster has been created ${ENDCOLOR}"
     fi
@@ -62,5 +61,32 @@ else
     else
         kubectl create namespace gitlab
         echo -e "${GREEN} namespace gitlab has been created ${ENDCOLOR}"
-    fi
+    fi    
 fi
+
+#Bonus: installation gitlab
+echo -e "${GREEN} Launch gitlab ${ENDCOLOR}"
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+GIT_CONF="$SCRIPT_DIR/../confs/gitlab.yaml"
+
+if [[ ! -f "$GIT_CONF" ]]; then
+    echo -e "${RED}Error: gitlab.yaml file not found!${ENDCOLOR}"
+    exit 1
+fi
+
+kubectl apply -f "$GIT_CONF"
+echo -e "${GREEN} Waiting to GitLab configuration ${ENDCOLOR}"
+START=0
+END=1200 #20min
+while ! curl -sI -H "Host: gitlab.local" http://localhost:8080/users/sign_in | grep -qE "HTTP/[0-9.]+ (200|302)"; do
+    if [[ $START -ge $END ]]; then
+        echo -e "${RED} GitLab failedd to start (timeout) ${ENDCOLOR}"
+        exit 1
+    fi
+    echo -e "${GREEN} GitLab is not ready, please wait.... ${ENDCOLOR}"
+    sleep 10
+    START=$((START + 10))  
+
+done
+echo -e "${GREEN} GitLab is ready ${ENDCOLOR}"

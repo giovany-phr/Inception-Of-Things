@@ -10,7 +10,7 @@
 SCRIPTS_FILE := ./scripts
 APP_MANIFEST := ./confs/application.yaml
 ARGOCD_NAMESPACE := argocd
-ARGOCD_SERVER := localhost:8080
+ARGOCD_SERVER := localhost:8081
 
 ################################################################################
 #                                   Colors                                     #
@@ -74,11 +74,13 @@ check-helm:
 	@echo "$(CYAN) \n == helm version = $(RESET)"
 	@helm version
 
+
+
 # ArgoCD commands
-argocd-install:
-	@echo "$(CYAN)== Installing ArgoCD ==$(RESET)"
-	@kubectl create namespace $(ARGOCD_NAMESPACE) --dry-run=client -o yaml | kubectl apply -f -
-	@kubectl apply -n $(ARGOCD_NAMESPACE) \
+#argocd-install:
+#	@echo "$(CYAN)== Installing ArgoCD ==$(RESET)"
+#	@kubectl create namespace $(ARGOCD_NAMESPACE) --dry-run=client -o yaml | kubectl apply -f -
+#	@kubectl apply -n $(ARGOCD_NAMESPACE) \
 		-f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 
 argocd-app:
@@ -97,8 +99,8 @@ argocd-password:
 
 argocd-ui:
 	@echo "$(CYAN)== ArgoCD dashboard ==$(RESET)"
-	@echo "Open https://localhost:8080"
-	@kubectl port-forward svc/argocd-server -n $(ARGOCD_NAMESPACE) 8080:443
+	@echo "Open https://localhost:8081"
+	@kubectl port-forward svc/argocd-server -n $(ARGOCD_NAMESPACE) 8081:443
 
 argocd-login:
 	@argocd login $(ARGOCD_SERVER) \
@@ -116,7 +118,17 @@ check-argocd:
 	@echo "$(CYAN)== ArgoCD services ==$(RESET)"
 	@kubectl get services -n argocd
 
-check-all: check-docker check-kubectl check-k3d check-cluster check-argocd
+#BONUS
+gitlab-password:
+	@echo "$(CYAN)== GitLab initial admin password ==$(RESET)"
+	@kubectl exec -n gitlab deploy/gitlab -- grep 'Password:' /etc/gitlab/initial_root_password
+	@echo
+	
+check-gitlab:
+	@echo "$(CYAN)== GitLab launch check ==$(RESET)"
+	@curl -I -H "Host: gitlab.local" http://localhost:8080/users/sign_in
+	
+check-all: check-docker check-kubectl check-k3d check-cluster check-argocd check-gitlab
 
 help:
 	@echo "$(YELLOW)Commands to use:$(RESET)"
@@ -124,9 +136,10 @@ help:
 	@echo " make all - install docker, kubectl, k3d and k3s cluster"
 	@echo " make check-docker - check states of docker"
 	@echo " make check-kubectl - check states of kubectl"
+	@echo " make check-gitlab - check states of gitlab"
 	@echo " make check-k3d - check states of k3d"
 	@echo " make argocd-app - apply argoCD manifest"
 	@echo " make argocd-ui - have access to argoCD UI, using localhost:8080"
 
 .PHONY: up cluster-up cluster-down check-docker check-kubectl check-k3d check-cluster check-all help argocd-install \ 
-		argocd-app argocd-status argocd-password argocd-ui agocd-login
+		argocd-app argocd-status argocd-password argocd-ui agocd-login gitlab-password check-gitlab
