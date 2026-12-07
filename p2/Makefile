@@ -40,7 +40,7 @@ stop:
 
 destroy:
 	@$(VAGRANT) destroy -f
-
+	@rm -rf .vagrant
 reload:
 	@$(VAGRANT) reload
 
@@ -50,7 +50,6 @@ status:
 copy-scripts:
 	@echo "Copying server.sh..."
 	$(VAGRANT) upload $(SCRIPTS_DIR)/server.sh $(VM_DEST)/server.sh $(SERVER_VM)
-	$(VAGRANT) upload $(SCRIPTS_DIR)/.env $(VM_DEST)/.env $(SERVER_VM)
 
 	@echo "Deployment..."
 	$(VAGRANT) upload $(DEPLOYMENT_DIR)/deploy.yaml $(DEPLOYMENT_DEST)/deploy1.yaml $(SERVER_VM)
@@ -60,9 +59,20 @@ copy-scripts:
 	@echo "install k3s server mode..."
 	$(VAGRANT) ssh $(SERVER_VM) -c "bash $(VM_DEST)/server.sh"
 	
+	@echo "set default route on eth1..."
+	@$(VAGRANT) ssh $(SERVER_VM) -c "sudo ip route del default dev eth0; sudo ip route replace default via 192.168.56.1 dev eth1"
+	
 deployment:
 	@echo "app deployment..."
 	$(VAGRANT) ssh $(SERVER_VM) -c "sudo kubectl apply -f $(DEPLOYMENT_DEST)/"
+	@echo "waiting for apps to be ready..."
+	$(VAGRANT) ssh $(SERVER_VM) -c "sudo kubectl wait --for=condition=Available deployment --all --timeout=300s"
+	@for i in $$(seq 1 60); do \
+		curl -s -m 3 -H "Host: app1.com" $(SERVER_IP) | grep -q "Hello from app1" && echo "Ready: app1, app2, app3 are reacheable" && exit 0; \
+		sleep 5; \
+	done;\
+	echo "Timeout"; exit 1
+
 
 deploy: up copy-scripts deployment
 

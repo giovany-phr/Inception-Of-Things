@@ -1,16 +1,10 @@
 #!/bin/bash
 
-# Load environment variables
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ENV_FILE="$SCRIPT_DIR/.env"
-
-if [[ ! -f "$ENV_FILE" ]]; then
-    echo "${RED}Error: .env file not found!${ENDCOLOR}"
-    exit 1
-fi
-
-source "$ENV_FILE"
+# Colors
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+YELLOW='\033[0;33m'
+ENDCOLOR='\033[0m'
 
 # k3s installed in Server in controller mode
 # This node will control and orchestrate the cluster by scheduling tasks
