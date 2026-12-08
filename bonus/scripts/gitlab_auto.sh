@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-GITLAB_URL="${GITLAB_URL:-http://localhost:8080}"
+GITLAB_URL="${GITLAB_URL:-http://gitlab.local:8080}"
 EXEC_CMD="${EXEC_CMD:-kubectl -n gitlab exec -i deploy/gitlab --}"
-PROJECT_NAME="${PROJECT_NAME:-mon-premier-projet}"
+PROJECT_NAME="${PROJECT_NAME:-ArgoCD_gpaupher}"
 VISIBILITY="${VISIBILITY:-public}"
 TOKEN_NAME="${TOKEN_NAME:-automation}"
 TOKEN="${TOKEN:-glpat-$(openssl rand -hex 10)}"   # 20 caractères après le préfixe
@@ -41,7 +41,7 @@ if [ "$code" = "200" ]; then
   api -X PUT "$GL/projects/root%2F$PROJECT_NAME" --data "visibility=$VISIBILITY" >/dev/null
 else
   api -X POST "$GL/projects" \
-    --data "name=$PROJECT_NAME&visibility=$VISIBILITY&initialize_with_readme=true" >/dev/null
+    --data "name=$PROJECT_NAME&visibility=$VISIBILITY" >/dev/null
 fi
  
 echo
