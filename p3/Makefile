@@ -70,13 +70,6 @@ check-cluster:
 	@echo "$(CYAN) \n == pods status ==$(RESET)"
 	@kubectl get pods -n argocd
 
-# ArgoCD commands
-#argocd-install:
-#	@echo "$(CYAN)== Installing ArgoCD ==$(RESET)"
-#	@kubectl create namespace $(ARGOCD_NAMESPACE) --dry-run=client -o yaml | kubectl apply -f -
-#	@kubectl apply -n $(ARGOCD_NAMESPACE) \
-#		-f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-
 argocd-app:
 	@echo "$(CYAN)== Applying ArgoCD Application ==$(RESET)"
 	@kubectl apply -f $(APP_MANIFEST)
