@@ -74,15 +74,6 @@ check-helm:
 	@echo "$(CYAN) \n == helm version = $(RESET)"
 	@helm version
 
-
-
-# ArgoCD commands
-#argocd-install:
-#	@echo "$(CYAN)== Installing ArgoCD ==$(RESET)"
-#	@kubectl create namespace $(ARGOCD_NAMESPACE) --dry-run=client -o yaml | kubectl apply -f -
-#	@kubectl apply -n $(ARGOCD_NAMESPACE) \
-		-f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-
 argocd-app:
 	@echo "$(CYAN)== Applying ArgoCD Application ==$(RESET)"
 	@kubectl apply -f $(APP_MANIFEST)
@@ -123,7 +114,12 @@ gitlab-password:
 	@echo "$(CYAN)== GitLab initial admin password ==$(RESET)"
 	@kubectl exec -n gitlab deploy/gitlab -- grep 'Password:' /etc/gitlab/initial_root_password
 	@echo
-	
+
+gitlab-conf:
+	@echo "$(CYAN)== GitLab configuration.... ==$(RESET)"
+	chmod +x scripts/gitlab_auto.sh
+	./scripts/gitlab_auto.sh
+
 check-gitlab:
 	@echo "$(CYAN)== GitLab launch check ==$(RESET)"
 	@curl -I -H "Host: gitlab.local" http://localhost:8080/users/sign_in
@@ -138,8 +134,10 @@ help:
 	@echo " make check-kubectl - check states of kubectl"
 	@echo " make check-gitlab - check states of gitlab"
 	@echo " make check-k3d - check states of k3d"
+	@echo " make gitlab-conf - gitlab configuration"
 	@echo " make argocd-app - apply argoCD manifest"
 	@echo " make argocd-ui - have access to argoCD UI, using localhost:8080"
 
+
 .PHONY: up cluster-up cluster-down check-docker check-kubectl check-k3d check-cluster check-all help argocd-install \ 
-		argocd-app argocd-status argocd-password argocd-ui agocd-login gitlab-password check-gitlab
+		argocd-app argocd-status argocd-password argocd-ui agocd-login gitlab-password check-gitlab gitlab-conf

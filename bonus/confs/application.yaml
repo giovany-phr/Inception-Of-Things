@@ -11,7 +11,7 @@ spec:
   project: default
 
   source:
-    repoURL: http://gitlab.gitlab.svc.cluster.local/iot_bonus/iot_ngeny.git
+    repoURL: http://gitlab.gitlab.svc.cluster.local/root/ArgoCD_gpaupher.git
     targetRevision: HEAD
     path: .
 
